@@ -1,0 +1,462 @@
+{
+  "verifiedAt": "2026-12-03T11:30:40.096Z",
+  "database": "build_rent_dev",
+  "version": "PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit",
+  "migrations": [
+    {
+      "name": "202612030001-schema.js"
+    }
+  ],
+  "seeds": [
+    {
+      "name": "202612030001-demo.js"
+    }
+  ],
+  "counts": {
+    "accounts": 3,
+    "vendors": 2,
+    "equipment": 8,
+    "bookings": 4,
+    "blocks": 2
+  },
+  "inventories": [
+    {
+      "email": "admin@gmail.com",
+      "listings": 4
+    },
+    {
+      "email": "vendor2@gmail.com",
+      "listings": 4
+    }
+  ],
+  "tables": [
+    {
+      "tablename": "SequelizeData"
+    },
+    {
+      "tablename": "SequelizeMeta"
+    },
+    {
+      "tablename": "accounts"
+    },
+    {
+      "tablename": "availability_blocks"
+    },
+    {
+      "tablename": "bookings"
+    },
+    {
+      "tablename": "equipment"
+    },
+    {
+      "tablename": "refresh_sessions"
+    }
+  ],
+  "constraints": [
+    {
+      "conname": "SequelizeData_name_not_null",
+      "definition": "NOT NULL name"
+    },
+    {
+      "conname": "SequelizeData_pkey",
+      "definition": "PRIMARY KEY (name)"
+    },
+    {
+      "conname": "SequelizeMeta_name_not_null",
+      "definition": "NOT NULL name"
+    },
+    {
+      "conname": "SequelizeMeta_pkey",
+      "definition": "PRIMARY KEY (name)"
+    },
+    {
+      "conname": "accounts_createdAt_not_null",
+      "definition": "NOT NULL \"createdAt\""
+    },
+    {
+      "conname": "accounts_email_check",
+      "definition": "CHECK (((email)::text = lower(btrim((email)::text))))"
+    },
+    {
+      "conname": "accounts_email_key",
+      "definition": "UNIQUE (email)"
+    },
+    {
+      "conname": "accounts_email_not_null",
+      "definition": "NOT NULL email"
+    },
+    {
+      "conname": "accounts_firstName_not_null",
+      "definition": "NOT NULL \"firstName\""
+    },
+    {
+      "conname": "accounts_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "conname": "accounts_lastName_not_null",
+      "definition": "NOT NULL \"lastName\""
+    },
+    {
+      "conname": "accounts_passwordHash_not_null",
+      "definition": "NOT NULL \"passwordHash\""
+    },
+    {
+      "conname": "accounts_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "conname": "accounts_role_check",
+      "definition": "CHECK (((role)::text = ANY ((ARRAY['customer'::character varying, 'vendor'::character varying])::text[])))"
+    },
+    {
+      "conname": "accounts_role_not_null",
+      "definition": "NOT NULL role"
+    },
+    {
+      "conname": "accounts_updatedAt_not_null",
+      "definition": "NOT NULL \"updatedAt\""
+    },
+    {
+      "conname": "availability_blocks_check",
+      "definition": "CHECK ((\"endDate\" >= \"startDate\"))"
+    },
+    {
+      "conname": "availability_blocks_createdAt_not_null",
+      "definition": "NOT NULL \"createdAt\""
+    },
+    {
+      "conname": "availability_blocks_endDate_not_null",
+      "definition": "NOT NULL \"endDate\""
+    },
+    {
+      "conname": "availability_blocks_equipmentId_fkey",
+      "definition": "FOREIGN KEY (\"equipmentId\") REFERENCES equipment(id) ON DELETE RESTRICT"
+    },
+    {
+      "conname": "availability_blocks_equipmentId_not_null",
+      "definition": "NOT NULL \"equipmentId\""
+    },
+    {
+      "conname": "availability_blocks_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "conname": "availability_blocks_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "conname": "availability_blocks_reason_not_null",
+      "definition": "NOT NULL reason"
+    },
+    {
+      "conname": "availability_blocks_startDate_not_null",
+      "definition": "NOT NULL \"startDate\""
+    },
+    {
+      "conname": "availability_blocks_updatedAt_not_null",
+      "definition": "NOT NULL \"updatedAt\""
+    },
+    {
+      "conname": "bookings_check",
+      "definition": "CHECK ((\"endDate\" >= \"startDate\"))"
+    },
+    {
+      "conname": "bookings_check1",
+      "definition": "CHECK ((\"durationDays\" = ((\"endDate\" - \"startDate\") + 1)))"
+    },
+    {
+      "conname": "bookings_check2",
+      "definition": "CHECK (((\"totalAmount\")::bigint = ((\"pricePerDay\")::bigint * \"durationDays\")))"
+    },
+    {
+      "conname": "bookings_createdAt_not_null",
+      "definition": "NOT NULL \"createdAt\""
+    },
+    {
+      "conname": "bookings_customerEmail_not_null",
+      "definition": "NOT NULL \"customerEmail\""
+    },
+    {
+      "conname": "bookings_customerId_fkey",
+      "definition": "FOREIGN KEY (\"customerId\") REFERENCES accounts(id) ON DELETE RESTRICT"
+    },
+    {
+      "conname": "bookings_customerId_not_null",
+      "definition": "NOT NULL \"customerId\""
+    },
+    {
+      "conname": "bookings_durationDays_not_null",
+      "definition": "NOT NULL \"durationDays\""
+    },
+    {
+      "conname": "bookings_endDate_not_null",
+      "definition": "NOT NULL \"endDate\""
+    },
+    {
+      "conname": "bookings_equipmentId_not_null",
+      "definition": "NOT NULL \"equipmentId\""
+    },
+    {
+      "conname": "bookings_equipmentId_vendorId_fkey",
+      "definition": "FOREIGN KEY (\"equipmentId\", \"vendorId\") REFERENCES equipment(id, \"vendorId\") ON DELETE RESTRICT"
+    },
+    {
+      "conname": "bookings_equipment_not_null",
+      "definition": "NOT NULL equipment"
+    },
+    {
+      "conname": "bookings_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "conname": "bookings_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "conname": "bookings_pricePerDay_check",
+      "definition": "CHECK ((\"pricePerDay\" > 0))"
+    },
+    {
+      "conname": "bookings_pricePerDay_not_null",
+      "definition": "NOT NULL \"pricePerDay\""
+    },
+    {
+      "conname": "bookings_startDate_not_null",
+      "definition": "NOT NULL \"startDate\""
+    },
+    {
+      "conname": "bookings_status_check",
+      "definition": "CHECK (((status)::text = ANY ((ARRAY['Pending'::character varying, 'Confirmed'::character varying, 'Rejected'::character varying, 'Active'::character varying, 'Completed'::character varying, 'Cancelled'::character varying])::text[])))"
+    },
+    {
+      "conname": "bookings_status_not_null",
+      "definition": "NOT NULL status"
+    },
+    {
+      "conname": "bookings_totalAmount_check",
+      "definition": "CHECK ((\"totalAmount\" > 0))"
+    },
+    {
+      "conname": "bookings_totalAmount_not_null",
+      "definition": "NOT NULL \"totalAmount\""
+    },
+    {
+      "conname": "bookings_updatedAt_not_null",
+      "definition": "NOT NULL \"updatedAt\""
+    },
+    {
+      "conname": "bookings_vendorId_fkey",
+      "definition": "FOREIGN KEY (\"vendorId\") REFERENCES accounts(id) ON DELETE RESTRICT"
+    },
+    {
+      "conname": "bookings_vendorId_not_null",
+      "definition": "NOT NULL \"vendorId\""
+    },
+    {
+      "conname": "equipment_available_not_null",
+      "definition": "NOT NULL available"
+    },
+    {
+      "conname": "equipment_category_not_null",
+      "definition": "NOT NULL category"
+    },
+    {
+      "conname": "equipment_condition_not_null",
+      "definition": "NOT NULL condition"
+    },
+    {
+      "conname": "equipment_createdAt_not_null",
+      "definition": "NOT NULL \"createdAt\""
+    },
+    {
+      "conname": "equipment_description_not_null",
+      "definition": "NOT NULL description"
+    },
+    {
+      "conname": "equipment_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "conname": "equipment_id_vendorId_key",
+      "definition": "UNIQUE (id, \"vendorId\")"
+    },
+    {
+      "conname": "equipment_imageUrl_not_null",
+      "definition": "NOT NULL \"imageUrl\""
+    },
+    {
+      "conname": "equipment_location_not_null",
+      "definition": "NOT NULL location"
+    },
+    {
+      "conname": "equipment_name_check",
+      "definition": "CHECK ((length(btrim((name)::text)) > 0))"
+    },
+    {
+      "conname": "equipment_name_not_null",
+      "definition": "NOT NULL name"
+    },
+    {
+      "conname": "equipment_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "conname": "equipment_pricePerDay_check",
+      "definition": "CHECK ((\"pricePerDay\" > 0))"
+    },
+    {
+      "conname": "equipment_pricePerDay_not_null",
+      "definition": "NOT NULL \"pricePerDay\""
+    },
+    {
+      "conname": "equipment_updatedAt_not_null",
+      "definition": "NOT NULL \"updatedAt\""
+    },
+    {
+      "conname": "equipment_vendorId_fkey",
+      "definition": "FOREIGN KEY (\"vendorId\") REFERENCES accounts(id) ON DELETE RESTRICT"
+    },
+    {
+      "conname": "equipment_vendorId_not_null",
+      "definition": "NOT NULL \"vendorId\""
+    },
+    {
+      "conname": "refresh_sessions_accountId_fkey",
+      "definition": "FOREIGN KEY (\"accountId\") REFERENCES accounts(id) ON DELETE CASCADE"
+    },
+    {
+      "conname": "refresh_sessions_accountId_not_null",
+      "definition": "NOT NULL \"accountId\""
+    },
+    {
+      "conname": "refresh_sessions_createdAt_not_null",
+      "definition": "NOT NULL \"createdAt\""
+    },
+    {
+      "conname": "refresh_sessions_expiresAt_not_null",
+      "definition": "NOT NULL \"expiresAt\""
+    },
+    {
+      "conname": "refresh_sessions_familyId_not_null",
+      "definition": "NOT NULL \"familyId\""
+    },
+    {
+      "conname": "refresh_sessions_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "conname": "refresh_sessions_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "conname": "refresh_sessions_tokenHash_key",
+      "definition": "UNIQUE (\"tokenHash\")"
+    },
+    {
+      "conname": "refresh_sessions_tokenHash_not_null",
+      "definition": "NOT NULL \"tokenHash\""
+    },
+    {
+      "conname": "refresh_sessions_updatedAt_not_null",
+      "definition": "NOT NULL \"updatedAt\""
+    }
+  ],
+  "indexes": [
+    {
+      "tablename": "SequelizeData",
+      "indexname": "SequelizeData_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"SequelizeData_pkey\" ON buildrent.\"SequelizeData\" USING btree (name)"
+    },
+    {
+      "tablename": "SequelizeMeta",
+      "indexname": "SequelizeMeta_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"SequelizeMeta_pkey\" ON buildrent.\"SequelizeMeta\" USING btree (name)"
+    },
+    {
+      "tablename": "accounts",
+      "indexname": "accounts_email_key",
+      "indexdef": "CREATE UNIQUE INDEX accounts_email_key ON buildrent.accounts USING btree (email)"
+    },
+    {
+      "tablename": "accounts",
+      "indexname": "accounts_pkey",
+      "indexdef": "CREATE UNIQUE INDEX accounts_pkey ON buildrent.accounts USING btree (id)"
+    },
+    {
+      "tablename": "availability_blocks",
+      "indexname": "availability_blocks_pkey",
+      "indexdef": "CREATE UNIQUE INDEX availability_blocks_pkey ON buildrent.availability_blocks USING btree (id)"
+    },
+    {
+      "tablename": "availability_blocks",
+      "indexname": "blocks_dates",
+      "indexdef": "CREATE INDEX blocks_dates ON buildrent.availability_blocks USING btree (\"equipmentId\", \"startDate\", \"endDate\")"
+    },
+    {
+      "tablename": "bookings",
+      "indexname": "booking_duplicate",
+      "indexdef": "CREATE UNIQUE INDEX booking_duplicate ON buildrent.bookings USING btree (\"customerId\", \"equipmentId\", \"startDate\", \"endDate\") WHERE ((status)::text = ANY ((ARRAY['Pending'::character varying, 'Confirmed'::character varying, 'Active'::character varying])::text[]))"
+    },
+    {
+      "tablename": "bookings",
+      "indexname": "bookings_customer",
+      "indexdef": "CREATE INDEX bookings_customer ON buildrent.bookings USING btree (\"customerId\", status, \"createdAt\")"
+    },
+    {
+      "tablename": "bookings",
+      "indexname": "bookings_dates",
+      "indexdef": "CREATE INDEX bookings_dates ON buildrent.bookings USING btree (\"equipmentId\", \"startDate\", \"endDate\") WHERE ((status)::text = ANY ((ARRAY['Confirmed'::character varying, 'Active'::character varying])::text[]))"
+    },
+    {
+      "tablename": "bookings",
+      "indexname": "bookings_pkey",
+      "indexdef": "CREATE UNIQUE INDEX bookings_pkey ON buildrent.bookings USING btree (id)"
+    },
+    {
+      "tablename": "bookings",
+      "indexname": "bookings_vendor",
+      "indexdef": "CREATE INDEX bookings_vendor ON buildrent.bookings USING btree (\"vendorId\", status, \"createdAt\")"
+    },
+    {
+      "tablename": "equipment",
+      "indexname": "equipment_catalog",
+      "indexdef": "CREATE INDEX equipment_catalog ON buildrent.equipment USING btree (category, location, \"pricePerDay\") WHERE (\"archivedAt\" IS NULL)"
+    },
+    {
+      "tablename": "equipment",
+      "indexname": "equipment_id_vendorId_key",
+      "indexdef": "CREATE UNIQUE INDEX \"equipment_id_vendorId_key\" ON buildrent.equipment USING btree (id, \"vendorId\")"
+    },
+    {
+      "tablename": "equipment",
+      "indexname": "equipment_pkey",
+      "indexdef": "CREATE UNIQUE INDEX equipment_pkey ON buildrent.equipment USING btree (id)"
+    },
+    {
+      "tablename": "equipment",
+      "indexname": "equipment_vendor",
+      "indexdef": "CREATE INDEX equipment_vendor ON buildrent.equipment USING btree (\"vendorId\")"
+    },
+    {
+      "tablename": "refresh_sessions",
+      "indexname": "refresh_sessions_pkey",
+      "indexdef": "CREATE UNIQUE INDEX refresh_sessions_pkey ON buildrent.refresh_sessions USING btree (id)"
+    },
+    {
+      "tablename": "refresh_sessions",
+      "indexname": "refresh_sessions_tokenHash_key",
+      "indexdef": "CREATE UNIQUE INDEX \"refresh_sessions_tokenHash_key\" ON buildrent.refresh_sessions USING btree (\"tokenHash\")"
+    },
+    {
+      "tablename": "refresh_sessions",
+      "indexname": "sessions_account",
+      "indexdef": "CREATE INDEX sessions_account ON buildrent.refresh_sessions USING btree (\"accountId\")"
+    },
+    {
+      "tablename": "refresh_sessions",
+      "indexname": "sessions_family",
+      "indexdef": "CREATE INDEX sessions_family ON buildrent.refresh_sessions USING btree (\"familyId\")"
+    }
+  ]
+}

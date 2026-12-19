@@ -1,0 +1,2448 @@
+{
+  "info": {
+    "name": "BuildRent API - complete journey",
+    "description": "Run entire collection in order against seeded development API. Uses fresh listings, unique registration emails, and dates relative to run time. Repeated runs intentionally add demonstration accounts/listings; use the isolated test suite for automatic cleanup. No demo seed records are edited. Negative tests expect 403/404/409. Do not export populated tokens.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if(pm.info.requestName === 'Liveness'){ pm.environment.set('runId',Date.now().toString()); const date=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,10); for(const [k,n] of Object.entries({startDate:5,endDate:7,cancelDate:10,blockStartDate:12,blockEndDate:14,conflictStartDate:20,conflictEndDate:22}))pm.environment.set(k,date(n)); }"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Liveness",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ],
+              "query": []
+            },
+            "description": "Liveness.   Expected HTTP 200. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Database readiness",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ready",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ready"
+              ],
+              "query": []
+            },
+            "description": "Database readiness.   Expected HTTP 200. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login vendor1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ],
+              "query": []
+            },
+            "description": "Sign in. Required: email valid string ≤254, trimmed and lowercased; password string 1–72. Role is loaded from the database.  Expected HTTP 200. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@gmail.com\",\n  \"password\": \"admin123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));",
+                  "if(pm.response.code<300){const d=pm.response.json().data; pm.environment.set('vendor1AccessToken',d.accessToken); pm.environment.set('vendor1RefreshToken',d.refreshToken);}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rotate vendor1 token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ],
+              "query": []
+            },
+            "description": "Rotate refresh token. Required: refreshToken string, exactly 96 lowercase hexadecimal characters. Bearer token not required.  Expected HTTP 200. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{vendor1RefreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));",
+                  "if(pm.response.code<300){const d=pm.response.json().data; pm.environment.set('vendor1AccessToken',d.accessToken); pm.environment.set('vendor1RefreshToken',d.refreshToken);}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Login vendor2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ],
+              "query": []
+            },
+            "description": "Sign in. Required: email valid string ≤254, trimmed and lowercased; password string 1–72. Role is loaded from the database.  Expected HTTP 200. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"vendor2@gmail.com\",\n  \"password\": \"vendor123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));",
+                  "if(pm.response.code<300){const d=pm.response.json().data; pm.environment.set('vendor2AccessToken',d.accessToken); pm.environment.set('vendor2RefreshToken',d.refreshToken);}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rotate vendor2 token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ],
+              "query": []
+            },
+            "description": "Rotate refresh token. Required: refreshToken string, exactly 96 lowercase hexadecimal characters. Bearer token not required.  Expected HTTP 200. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{vendor2RefreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));",
+                  "if(pm.response.code<300){const d=pm.response.json().data; pm.environment.set('vendor2AccessToken',d.accessToken); pm.environment.set('vendor2RefreshToken',d.refreshToken);}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Login customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ],
+              "query": []
+            },
+            "description": "Sign in. Required: email valid string ≤254, trimmed and lowercased; password string 1–72. Role is loaded from the database.  Expected HTTP 200. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@gmail.com\",\n  \"password\": \"user123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));",
+                  "if(pm.response.code<300){const d=pm.response.json().data; pm.environment.set('customerAccessToken',d.accessToken); pm.environment.set('customerRefreshToken',d.refreshToken);}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rotate customer token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ],
+              "query": []
+            },
+            "description": "Rotate refresh token. Required: refreshToken string, exactly 96 lowercase hexadecimal characters. Bearer token not required.  Expected HTTP 200. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{customerRefreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));",
+                  "if(pm.response.code<300){const d=pm.response.json().data; pm.environment.set('customerAccessToken',d.accessToken); pm.environment.set('customerRefreshToken',d.refreshToken);}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Register customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ],
+              "query": []
+            },
+            "description": "Register customer or vendor. Required: firstName/lastName trimmed strings 1–80; email valid normalized address ≤254; password 8–72 characters and ≤72 UTF-8 bytes (not trimmed); role customer or vendor. No other roles or fields accepted. Demo legacy passwords are seed-only exceptions.  Expected HTTP 201. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Demo\",\n  \"email\": \"customer2.{{runId}}@example.com\",\n  \"password\": \"postmanPassword123\",\n  \"role\": \"customer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201',()=>pm.response.to.have.status(201));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));",
+                  "if(pm.response.code<300){const d=pm.response.json().data; pm.environment.set('customer2AccessToken',d.accessToken); pm.environment.set('customer2RefreshToken',d.refreshToken);}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Register vendor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ],
+              "query": []
+            },
+            "description": "Register customer or vendor. Required: firstName/lastName trimmed strings 1–80; email valid normalized address ≤254; password 8–72 characters and ≤72 UTF-8 bytes (not trimmed); role customer or vendor. No other roles or fields accepted. Demo legacy passwords are seed-only exceptions.  Expected HTTP 201. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Demo\",\n  \"email\": \"newVendor.{{runId}}@example.com\",\n  \"password\": \"postmanPassword123\",\n  \"role\": \"vendor\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201',()=>pm.response.to.have.status(201));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));",
+                  "if(pm.response.code<300){const d=pm.response.json().data; pm.environment.set('newVendorAccessToken',d.accessToken); pm.environment.set('newVendorRefreshToken',d.refreshToken);}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Read own account",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ],
+              "query": []
+            },
+            "description": "Read own account.   Expected HTTP 200. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Vendor equipment",
+      "item": [
+        {
+          "name": "Add equipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor1AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/equipment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "equipment"
+              ],
+              "query": []
+            },
+            "description": "Add equipment. Required: name string 1–120; imageUrl HTTPS URL ≤2048; category one of Excavators, Drills, Concrete Mixers, Scaffolding, Welding Machines, Safety Gear, Cranes; description string 1–5000; location string 1–120; condition Excellent/Good/Fair; pricePerDay integer 1–1000000 (whole PKR). Optional: available boolean, default true. All text trimmed except URL. rating is read-only nullable legacy display data. vendorId, id, archivedAt are server-managed.  Expected HTTP 201. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"20-ton Tracked Excavator\",\n  \"imageUrl\": \"https://images.pexels.com/photos/20296265/pexels-photo-20296265.jpeg\",\n  \"category\": \"Excavators\",\n  \"description\": \"Hydraulic excavator for foundations and grading.\",\n  \"location\": \"Karachi\",\n  \"condition\": \"Good\",\n  \"pricePerDay\": 15000,\n  \"available\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201',()=>pm.response.to.have.status(201));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));",
+                  "if(pm.response.code<300){const d=pm.response.json().data; pm.environment.set('equipmentId',d.id);}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "List own inventory",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor1AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/equipment?page=1&limit=20&archived=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "equipment"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "archived",
+                  "value": "false"
+                }
+              ]
+            },
+            "description": "List own inventory.  page: integer, default 1, range 1–100000. limit: integer, default 20, range 1–100. Returns data array and meta {page,limit,total,totalPages}; no results gives totalPages=0. Stable ordering by createdAt descending then id ascending unless catalog sort supplied. Optional archived: true/false, default false. true selects only archived listings; false selects only non-archived listings. Expected HTTP 200. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Read own listing including archived",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor1AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/equipment/{{equipmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "equipment",
+                "{{equipmentId}}"
+              ],
+              "query": []
+            },
+            "description": "Read own listing including archived.   Expected HTTP 200. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Edit listing or toggle availability",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor1AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/equipment/{{equipmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "equipment",
+                "{{equipmentId}}"
+              ],
+              "query": []
+            },
+            "description": "Edit listing or toggle availability. At least one field required. All fields from Add equipment are optional here with identical types and limits. Unknown fields rejected. Required: name string 1–120; imageUrl HTTPS URL ≤2048; category one of Excavators, Drills, Concrete Mixers, Scaffolding, Welding Machines, Safety Gear, Cranes; description string 1–5000; location string 1–120; condition Excellent/Good/Fair; pricePerDay integer 1–1000000 (whole PKR). Optional: available boolean, default true. All text trimmed except URL. rating is read-only nullable legacy display data. vendorId, id, archivedAt are server-managed.  Expected HTTP 200. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pricePerDay\": 16000,\n  \"available\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Create separate retirement example",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor1AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/equipment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "equipment"
+              ],
+              "query": []
+            },
+            "description": "Add equipment. Required: name string 1–120; imageUrl HTTPS URL ≤2048; category one of Excavators, Drills, Concrete Mixers, Scaffolding, Welding Machines, Safety Gear, Cranes; description string 1–5000; location string 1–120; condition Excellent/Good/Fair; pricePerDay integer 1–1000000 (whole PKR). Optional: available boolean, default true. All text trimmed except URL. rating is read-only nullable legacy display data. vendorId, id, archivedAt are server-managed.  Expected HTTP 201. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"20-ton Tracked Excavator\",\n  \"imageUrl\": \"https://images.pexels.com/photos/20296265/pexels-photo-20296265.jpeg\",\n  \"category\": \"Excavators\",\n  \"description\": \"Hydraulic excavator for foundations and grading.\",\n  \"location\": \"Karachi\",\n  \"condition\": \"Good\",\n  \"pricePerDay\": 15000,\n  \"available\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201',()=>pm.response.to.have.status(201));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));",
+                  "if(pm.response.code<300){const d=pm.response.json().data; pm.environment.set('archiveEquipmentId',d.id);}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Archive retired listing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor1AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/equipment/{{archiveEquipmentId}}/archive",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "equipment",
+                "{{archiveEquipmentId}}",
+                "archive"
+              ],
+              "query": []
+            },
+            "description": "Archive retired listing. No body. Returns 409 while Confirmed/Active rentals remain. Pending requests become Rejected. Historical snapshots remain unchanged. Repeated archive is idempotent.  Expected HTTP 200. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Customer equipment browsing",
+      "item": [
+        {
+          "name": "Browse equipment",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/equipment?page=1&limit=20&sort=priceAsc&category=Excavators&location=Karachi&minPrice=1&maxPrice=1000000&available=true&startDate={{startDate}}&endDate={{endDate}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "equipment"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "sort",
+                  "value": "priceAsc"
+                },
+                {
+                  "key": "category",
+                  "value": "Excavators"
+                },
+                {
+                  "key": "location",
+                  "value": "Karachi"
+                },
+                {
+                  "key": "minPrice",
+                  "value": "1"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "1000000"
+                },
+                {
+                  "key": "available",
+                  "value": "true"
+                },
+                {
+                  "key": "startDate",
+                  "value": "{{startDate}}"
+                },
+                {
+                  "key": "endDate",
+                  "value": "{{endDate}}"
+                },
+                {
+                  "key": "q",
+                  "value": "Excavator",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Browse equipment.  page: integer, default 1, range 1–100000. limit: integer, default 20, range 1–100. Returns data array and meta {page,limit,total,totalPages}; no results gives totalPages=0. Stable ordering by createdAt descending then id ascending unless catalog sort supplied. Optional q: string 1–100, case-insensitive name/description search; category enum as equipment fields; location exact trimmed string 1–120; minPrice/maxPrice integer 0–1000000, min ≤ max; available true/false; startDate/endDate YYYY-MM-DD supplied together, end ≥ start, filters out blocked/Confirmed/Active dates and unavailable equipment; sort newest (default), priceAsc, priceDesc, name. Archived listings always excluded. Expected HTTP 200. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Equipment and public vendor details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/equipment/{{equipmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "equipment",
+                "{{equipmentId}}"
+              ],
+              "query": []
+            },
+            "description": "Equipment and public vendor details.   Expected HTTP 200. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Customer bookings",
+      "item": [
+        {
+          "name": "Request rental",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "bookings"
+              ],
+              "query": []
+            },
+            "description": "Request rental. Required: equipmentId UUID; startDate/endDate real YYYY-MM-DD dates, start ≥ today in BUSINESS_TIMEZONE, end ≥ start, inclusive duration ≤365 days. No total, rate, customerId or vendorId accepted.  Expected HTTP 201. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"equipmentId\": \"{{equipmentId}}\",\n  \"startDate\": \"{{startDate}}\",\n  \"endDate\": \"{{endDate}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201',()=>pm.response.to.have.status(201));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));",
+                  "if(pm.response.code<300){const d=pm.response.json().data; pm.environment.set('bookingId',d.id);}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "List own bookings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/bookings?page=1&limit=20&status=Pending&view=all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "status",
+                  "value": "Pending"
+                },
+                {
+                  "key": "view",
+                  "value": "all"
+                },
+                {
+                  "key": "q",
+                  "value": "Excavator",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "List own bookings.  page: integer, default 1, range 1–100000. limit: integer, default 20, range 1–100. Returns data array and meta {page,limit,total,totalPages}; no results gives totalPages=0. Stable ordering by createdAt descending then id ascending unless catalog sort supplied. Optional status: Pending/Confirmed/Rejected/Active/Completed/Cancelled; q string 1–100 searches snapshot name or customer email; view all (default), rentals (Confirmed/Active only), history (all statuses, matching Flutter history screen). status intersects view. Expected HTTP 200. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Read own booking",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/bookings/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "bookings",
+                "{{bookingId}}"
+              ],
+              "query": []
+            },
+            "description": "Read own booking.   Expected HTTP 200. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Request separate cancellable booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "bookings"
+              ],
+              "query": []
+            },
+            "description": "Request rental. Required: equipmentId UUID; startDate/endDate real YYYY-MM-DD dates, start ≥ today in BUSINESS_TIMEZONE, end ≥ start, inclusive duration ≤365 days. No total, rate, customerId or vendorId accepted.  Expected HTTP 201. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"equipmentId\": \"{{equipmentId}}\",\n  \"startDate\": \"{{cancelDate}}\",\n  \"endDate\": \"{{cancelDate}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201',()=>pm.response.to.have.status(201));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));",
+                  "if(pm.response.code<300){const d=pm.response.json().data; pm.environment.set('cancelBookingId',d.id);}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Cancel own pending or confirmed booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/bookings/{{cancelBookingId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "bookings",
+                "{{cancelBookingId}}",
+                "cancel"
+              ],
+              "query": []
+            },
+            "description": "Cancel own pending or confirmed booking.   Expected HTTP 200. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Vendor dashboard",
+      "item": [
+        {
+          "name": "Vendor dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor1AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "dashboard"
+              ],
+              "query": []
+            },
+            "description": "Vendor dashboard.   Expected HTTP 200. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Vendor requests/rentals",
+      "item": [
+        {
+          "name": "Vendor requests, rentals and history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor1AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/bookings?page=1&limit=20&view=all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "view",
+                  "value": "all"
+                },
+                {
+                  "key": "status",
+                  "value": "Pending",
+                  "disabled": true
+                },
+                {
+                  "key": "q",
+                  "value": "Excavator",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Vendor requests, rentals and history.  page: integer, default 1, range 1–100000. limit: integer, default 20, range 1–100. Returns data array and meta {page,limit,total,totalPages}; no results gives totalPages=0. Stable ordering by createdAt descending then id ascending unless catalog sort supplied. Optional status: Pending/Confirmed/Rejected/Active/Completed/Cancelled; q string 1–100 searches snapshot name or customer email; view all (default), rentals (Confirmed/Active only), history (all statuses, matching Flutter history screen). status intersects view. Expected HTTP 200. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Read vendor booking",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor1AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/bookings/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "bookings",
+                "{{bookingId}}"
+              ],
+              "query": []
+            },
+            "description": "Read vendor booking.   Expected HTTP 200. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Set Confirmed",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor1AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/bookings/{{bookingId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "bookings",
+                "{{bookingId}}",
+                "status"
+              ],
+              "query": []
+            },
+            "description": "Approve, reject, start or complete. Required: status exactly Confirmed, Rejected, Active or Completed. Valid transitions: Pending→Confirmed/Rejected; Confirmed→Active; Active→Completed. Approval rechecks availability and start date. Other transitions return 409. No calendar gating on handover/return beyond state transitions, matching Flutter.  Expected HTTP 200. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Confirmed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Set Active",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor1AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/bookings/{{bookingId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "bookings",
+                "{{bookingId}}",
+                "status"
+              ],
+              "query": []
+            },
+            "description": "Approve, reject, start or complete. Required: status exactly Confirmed, Rejected, Active or Completed. Valid transitions: Pending→Confirmed/Rejected; Confirmed→Active; Active→Completed. Approval rechecks availability and start date. Other transitions return 409. No calendar gating on handover/return beyond state transitions, matching Flutter.  Expected HTTP 200. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Set Completed",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor1AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/bookings/{{bookingId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "bookings",
+                "{{bookingId}}",
+                "status"
+              ],
+              "query": []
+            },
+            "description": "Approve, reject, start or complete. Required: status exactly Confirmed, Rejected, Active or Completed. Valid transitions: Pending→Confirmed/Rejected; Confirmed→Active; Active→Completed. Approval rechecks availability and start date. Other transitions return 409. No calendar gating on handover/return beyond state transitions, matching Flutter.  Expected HTTP 200. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Completed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Customer sees Completed",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/bookings/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "bookings",
+                "{{bookingId}}"
+              ],
+              "query": []
+            },
+            "description": "Read own booking.   Expected HTTP 200. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));",
+                  "pm.test('Completed visible to customer',()=>pm.expect(pm.response.json().data.status).to.eql('Completed'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Vendor availability",
+      "item": [
+        {
+          "name": "Block date range",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor1AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/equipment/{{equipmentId}}/blocks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "equipment",
+                "{{equipmentId}}",
+                "blocks"
+              ],
+              "query": []
+            },
+            "description": "Block date range. Required: startDate/endDate YYYY-MM-DD, start ≥ today, end ≥ start, ≤365 inclusive days. Optional reason string ≤300, default empty. Overlapping blocks or Confirmed/Active bookings return 409.  Expected HTTP 201. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"{{blockStartDate}}\",\n  \"endDate\": \"{{blockEndDate}}\",\n  \"reason\": \"Maintenance\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201',()=>pm.response.to.have.status(201));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));",
+                  "if(pm.response.code<300){const d=pm.response.json().data; pm.environment.set('availabilityBlockId',d.id);}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "List availability blocks",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor1AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/equipment/{{equipmentId}}/blocks?page=1&limit=20&startDate={{blockStartDate}}&endDate={{blockEndDate}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "equipment",
+                "{{equipmentId}}",
+                "blocks"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "startDate",
+                  "value": "{{blockStartDate}}"
+                },
+                {
+                  "key": "endDate",
+                  "value": "{{blockEndDate}}"
+                }
+              ]
+            },
+            "description": "List availability blocks.  page: integer, default 1, range 1–100000. limit: integer, default 20, range 1–100. Returns data array and meta {page,limit,total,totalPages}; no results gives totalPages=0. Stable ordering by createdAt descending then id ascending unless catalog sort supplied. Optional startDate/endDate: YYYY-MM-DD, supplied together, end ≥ start; returns blocks overlapping that range. Use vendor bookings with view=rentals for Booked calendar dates. Expected HTTP 200. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Remove entire availability block",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor1AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/equipment/{{equipmentId}}/blocks/{{availabilityBlockId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "equipment",
+                "{{equipmentId}}",
+                "blocks",
+                "{{availabilityBlockId}}"
+              ],
+              "query": []
+            },
+            "description": "Remove entire availability block. No body. Deletes the whole block; to unblock one day within a range, remove the block then create the remaining ranges. Each new block is revalidated.  Expected HTTP 200. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Authorization and conflict examples",
+      "item": [
+        {
+          "name": "Customer cannot edit equipment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/equipment/{{equipmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "equipment",
+                "{{equipmentId}}"
+              ],
+              "query": []
+            },
+            "description": "Edit listing or toggle availability. At least one field required. All fields from Add equipment are optional here with identical types and limits. Unknown fields rejected. Required: name string 1–120; imageUrl HTTPS URL ≤2048; category one of Excavators, Drills, Concrete Mixers, Scaffolding, Welding Machines, Safety Gear, Cranes; description string 1–5000; location string 1–120; condition Excellent/Good/Fair; pricePerDay integer 1–1000000 (whole PKR). Optional: available boolean, default true. All text trimmed except URL. rating is read-only nullable legacy display data. vendorId, id, archivedAt are server-managed.  Expected HTTP 403. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pricePerDay\": 16000,\n  \"available\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 403',()=>pm.response.to.have.status(403));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Vendor 2 cannot edit Vendor 1 equipment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor2AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/equipment/{{equipmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "equipment",
+                "{{equipmentId}}"
+              ],
+              "query": []
+            },
+            "description": "Edit listing or toggle availability. At least one field required. All fields from Add equipment are optional here with identical types and limits. Unknown fields rejected. Required: name string 1–120; imageUrl HTTPS URL ≤2048; category one of Excavators, Drills, Concrete Mixers, Scaffolding, Welding Machines, Safety Gear, Cranes; description string 1–5000; location string 1–120; condition Excellent/Good/Fair; pricePerDay integer 1–1000000 (whole PKR). Optional: available boolean, default true. All text trimmed except URL. rating is read-only nullable legacy display data. vendorId, id, archivedAt are server-managed.  Expected HTTP 404. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pricePerDay\": 16000,\n  \"available\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 404',()=>pm.response.to.have.status(404));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Other customer cannot read booking",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer2AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/bookings/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "bookings",
+                "{{bookingId}}"
+              ],
+              "query": []
+            },
+            "description": "Read own booking.   Expected HTTP 404. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 404',()=>pm.response.to.have.status(404));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Conflicting pending request by customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "bookings"
+              ],
+              "query": []
+            },
+            "description": "Request rental. Required: equipmentId UUID; startDate/endDate real YYYY-MM-DD dates, start ≥ today in BUSINESS_TIMEZONE, end ≥ start, inclusive duration ≤365 days. No total, rate, customerId or vendorId accepted.  Expected HTTP 201. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"equipmentId\": \"{{equipmentId}}\",\n  \"startDate\": \"{{conflictStartDate}}\",\n  \"endDate\": \"{{conflictEndDate}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201',()=>pm.response.to.have.status(201));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));",
+                  "if(pm.response.code<300){const d=pm.response.json().data; pm.environment.set('conflictA',d.id);}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Conflicting pending request by customer2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer2AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "bookings"
+              ],
+              "query": []
+            },
+            "description": "Request rental. Required: equipmentId UUID; startDate/endDate real YYYY-MM-DD dates, start ≥ today in BUSINESS_TIMEZONE, end ≥ start, inclusive duration ≤365 days. No total, rate, customerId or vendorId accepted.  Expected HTTP 201. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"equipmentId\": \"{{equipmentId}}\",\n  \"startDate\": \"{{conflictStartDate}}\",\n  \"endDate\": \"{{conflictEndDate}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201',()=>pm.response.to.have.status(201));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));",
+                  "if(pm.response.code<300){const d=pm.response.json().data; pm.environment.set('conflictB',d.id);}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Vendor 2 cannot approve Vendor 1 booking",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor2AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/bookings/{{conflictA}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "bookings",
+                "{{conflictA}}",
+                "status"
+              ],
+              "query": []
+            },
+            "description": "Approve, reject, start or complete. Required: status exactly Confirmed, Rejected, Active or Completed. Valid transitions: Pending→Confirmed/Rejected; Confirmed→Active; Active→Completed. Approval rechecks availability and start date. Other transitions return 409. No calendar gating on handover/return beyond state transitions, matching Flutter.  Expected HTTP 404. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Confirmed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 404',()=>pm.response.to.have.status(404));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Approve first request",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor1AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/bookings/{{conflictA}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "bookings",
+                "{{conflictA}}",
+                "status"
+              ],
+              "query": []
+            },
+            "description": "Approve, reject, start or complete. Required: status exactly Confirmed, Rejected, Active or Completed. Valid transitions: Pending→Confirmed/Rejected; Confirmed→Active; Active→Completed. Approval rechecks availability and start date. Other transitions return 409. No calendar gating on handover/return beyond state transitions, matching Flutter.  Expected HTTP 200. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Confirmed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Conflicting approval rejected",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor1AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/bookings/{{conflictB}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "bookings",
+                "{{conflictB}}",
+                "status"
+              ],
+              "query": []
+            },
+            "description": "Approve, reject, start or complete. Required: status exactly Confirmed, Rejected, Active or Completed. Valid transitions: Pending→Confirmed/Rejected; Confirmed→Active; Active→Completed. Approval rechecks availability and start date. Other transitions return 409. No calendar gating on handover/return beyond state transitions, matching Flutter.  Expected HTTP 409. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Confirmed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 409',()=>pm.response.to.have.status(409));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Reject second pending request",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{vendor1AccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vendor/bookings/{{conflictB}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vendor",
+                "bookings",
+                "{{conflictB}}",
+                "status"
+              ],
+              "query": []
+            },
+            "description": "Approve, reject, start or complete. Required: status exactly Confirmed, Rejected, Active or Completed. Valid transitions: Pending→Confirmed/Rejected; Confirmed→Active; Active→Completed. Approval rechecks availability and start date. Other transitions return 409. No calendar gating on handover/return beyond state transitions, matching Flutter.  Expected HTTP 200. See docs/API reference.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Rejected\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Cancel confirmed test booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/bookings/{{conflictA}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "bookings",
+                "{{conflictA}}",
+                "cancel"
+              ],
+              "query": []
+            },
+            "description": "Cancel own pending or confirmed booking.   Expected HTTP 200. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Authentication - logout",
+      "item": [
+        {
+          "name": "Revoke current session family",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ],
+              "query": []
+            },
+            "description": "Revoke current session family.   Expected HTTP 200. See docs/API reference.md."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('JSON envelope',()=>pm.expect(pm.response.json()).to.have.property('data'));",
+                  "if(pm.response.code<300){const d=pm.response.json().data; pm.environment.set('customerAccessToken',''); pm.environment.set('customerRefreshToken','');}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    }
+  ]
+}

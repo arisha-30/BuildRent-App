@@ -1,0 +1,42 @@
+[
+  {
+    "category": "Excavators",
+    "url": "https://images.pexels.com/photos/20296265/pexels-photo-20296265.jpeg",
+    "source": "https://www.pexels.com/photo/excavator-at-construction-site-20296265/",
+    "author": "Robert So",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "bytes": 6158711,
+    "verifiedAt": "2026-12-03T10:07:06.853Z"
+  },
+  {
+    "category": "Concrete Mixers",
+    "url": "https://images.pexels.com/photos/29735764/pexels-photo-29735764.jpeg",
+    "source": "https://www.pexels.com/photo/black-and-white-concrete-mixer-on-construction-site-29735764/",
+    "author": "Rodolfo Gaion",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "bytes": 4319047,
+    "verifiedAt": "2026-12-03T10:07:07.444Z"
+  },
+  {
+    "category": "Drills",
+    "url": "https://images.pexels.com/photos/4981794/pexels-photo-4981794.jpeg",
+    "source": "https://www.pexels.com/photo/a-man-using-power-tool-4981794/",
+    "author": "Antoni Shkraba",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "bytes": 1134369,
+    "verifiedAt": "2026-12-03T10:07:07.754Z"
+  },
+  {
+    "category": "Cranes",
+    "url": "https://images.pexels.com/photos/20873551/pexels-photo-20873551.jpeg",
+    "source": "https://www.pexels.com/photo/crane-on-construction-field-20873551/",
+    "author": "Destiny Photography",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "bytes": 1264981,
+    "verifiedAt": "2026-12-03T10:07:08.767Z"
+  }
+]

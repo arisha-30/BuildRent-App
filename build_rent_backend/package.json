@@ -1,0 +1,53 @@
+{
+  "name": "build-rent-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BuildRent customer and vendor rental API",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:local": "node scripts/local-postgres.js start",
+    "db:stop": "node scripts/local-postgres.js stop",
+    "db:create": "node scripts/create-databases.js",
+    "migrate": "sequelize-cli db:migrate",
+    "migrate:status": "sequelize-cli db:migrate:status",
+    "migrate:undo": "sequelize-cli db:migrate:undo",
+    "seed": "sequelize-cli db:seed:all",
+    "seed:undo": "sequelize-cli db:seed:undo:all",
+    "test": "node scripts/test.js",
+    "test:run": "node --test --test-concurrency=1 tests/*.test.js",
+    "docs": "node scripts/generate-contract.js",
+    "postman": "newman run postman/collections.json -e postman/environment.json --bail"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.2.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.16.3",
+    "pg-hstore": "^2.3.4",
+    "sequelize": "^6.37.7",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "newman": "^6.2.1",
+    "sequelize-cli": "^6.6.3",
+    "supertest": "^7.1.4"
+  },
+  "overrides": {
+    "lodash": "^4.18.1",
+    "uuid": "^11.1.1",
+    "handlebars": "^4.7.10",
+    "node-forge": "^1.4.4",
+    "flatted": "^3.5.1",
+    "qs": "^6.17.1",
+    "underscore": "^1.13.8",
+    "jose": "^4.15.9"
+  }
+}

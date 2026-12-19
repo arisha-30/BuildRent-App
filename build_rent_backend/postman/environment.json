@@ -1,0 +1,162 @@
+{
+  "name": "BuildRent local",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "customerAccessToken",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "customerRefreshToken",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "vendor1AccessToken",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "vendor1RefreshToken",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "vendor2AccessToken",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "vendor2RefreshToken",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "customer2AccessToken",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "customer2RefreshToken",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "newVendorAccessToken",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "newVendorRefreshToken",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "equipmentId",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "bookingId",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "availabilityBlockId",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "archiveEquipmentId",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "cancelBookingId",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "conflictA",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "conflictB",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "startDate",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "endDate",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "cancelDate",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "blockStartDate",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "blockEndDate",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "conflictStartDate",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "conflictEndDate",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "runId",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

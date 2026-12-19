@@ -1,0 +1,856 @@
+[
+  {
+    "method": "GET",
+    "url": "/health",
+    "name": "Liveness",
+    "group": "Health",
+    "role": null,
+    "body": null,
+    "response": {
+      "data": {
+        "status": "ok"
+      }
+    },
+    "fields": "",
+    "query": "",
+    "code": 200
+  },
+  {
+    "method": "GET",
+    "url": "/ready",
+    "name": "Database readiness",
+    "group": "Health",
+    "role": null,
+    "body": null,
+    "response": {
+      "data": {
+        "status": "ready"
+      }
+    },
+    "fields": "",
+    "query": "",
+    "code": 200
+  },
+  {
+    "method": "POST",
+    "url": "/api/v1/auth/register",
+    "name": "Register customer or vendor",
+    "group": "Authentication",
+    "role": null,
+    "body": {
+      "firstName": "New",
+      "lastName": "Member",
+      "email": "member@example.com",
+      "password": "password123",
+      "role": "customer"
+    },
+    "response": {
+      "data": {
+        "account": {
+          "id": "33333333-3333-4333-8333-333333333333",
+          "firstName": "Shahla",
+          "lastName": "Abbasi",
+          "email": "user@gmail.com",
+          "role": "customer"
+        },
+        "accessToken": "<access-token>",
+        "refreshToken": "<96-character-hex-refresh-token>",
+        "tokenType": "Bearer",
+        "expiresIn": 900
+      }
+    },
+    "fields": "Required: firstName/lastName trimmed strings 1–80; email valid normalized address ≤254; password 8–72 characters and ≤72 UTF-8 bytes (not trimmed); role customer or vendor. No other roles or fields accepted. Demo legacy passwords are seed-only exceptions.",
+    "query": "",
+    "code": 201
+  },
+  {
+    "method": "POST",
+    "url": "/api/v1/auth/login",
+    "name": "Sign in",
+    "group": "Authentication",
+    "role": null,
+    "body": {
+      "email": "user@gmail.com",
+      "password": "user123"
+    },
+    "response": {
+      "data": {
+        "account": {
+          "id": "33333333-3333-4333-8333-333333333333",
+          "firstName": "Shahla",
+          "lastName": "Abbasi",
+          "email": "user@gmail.com",
+          "role": "customer"
+        },
+        "accessToken": "<access-token>",
+        "refreshToken": "<96-character-hex-refresh-token>",
+        "tokenType": "Bearer",
+        "expiresIn": 900
+      }
+    },
+    "fields": "Required: email valid string ≤254, trimmed and lowercased; password string 1–72. Role is loaded from the database.",
+    "query": "",
+    "code": 200
+  },
+  {
+    "method": "POST",
+    "url": "/api/v1/auth/refresh",
+    "name": "Rotate refresh token",
+    "group": "Authentication",
+    "role": null,
+    "body": {
+      "refreshToken": "{{customerRefreshToken}}"
+    },
+    "response": {
+      "data": {
+        "account": {
+          "id": "33333333-3333-4333-8333-333333333333",
+          "firstName": "Shahla",
+          "lastName": "Abbasi",
+          "email": "user@gmail.com",
+          "role": "customer"
+        },
+        "accessToken": "<access-token>",
+        "refreshToken": "<96-character-hex-refresh-token>",
+        "tokenType": "Bearer",
+        "expiresIn": 900
+      }
+    },
+    "fields": "Required: refreshToken string, exactly 96 lowercase hexadecimal characters. Bearer token not required.",
+    "query": "",
+    "code": 200
+  },
+  {
+    "method": "GET",
+    "url": "/api/v1/auth/me",
+    "name": "Read own account",
+    "group": "Authentication",
+    "role": "either",
+    "body": null,
+    "response": {
+      "data": {
+        "id": "33333333-3333-4333-8333-333333333333",
+        "firstName": "Shahla",
+        "lastName": "Abbasi",
+        "email": "user@gmail.com",
+        "role": "customer"
+      }
+    },
+    "fields": "",
+    "query": "",
+    "code": 200
+  },
+  {
+    "method": "POST",
+    "url": "/api/v1/auth/logout",
+    "name": "Revoke current session family",
+    "group": "Authentication",
+    "role": "either",
+    "body": null,
+    "response": {
+      "data": {
+        "message": "Logged out"
+      }
+    },
+    "fields": "",
+    "query": "",
+    "code": 200
+  },
+  {
+    "method": "GET",
+    "url": "/api/v1/equipment",
+    "name": "Browse equipment",
+    "group": "Customer equipment browsing",
+    "role": null,
+    "body": null,
+    "response": {
+      "data": [
+        {
+          "id": "44444444-4444-4444-8444-000000000001",
+          "vendorId": "11111111-1111-4111-8111-111111111111",
+          "name": "20-ton Tracked Excavator",
+          "imageUrl": "https://images.pexels.com/photos/20296265/pexels-photo-20296265.jpeg",
+          "category": "Excavators",
+          "description": "Hydraulic excavator for foundations and grading.",
+          "location": "Karachi",
+          "condition": "Good",
+          "pricePerDay": 15000,
+          "rating": null,
+          "available": true,
+          "archivedAt": null,
+          "createdAt": "2026-12-03T00:00:00.000Z",
+          "updatedAt": "2026-12-03T00:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    },
+    "fields": "",
+    "query": "page: integer, default 1, range 1–100000. limit: integer, default 20, range 1–100. Returns data array and meta {page,limit,total,totalPages}; no results gives totalPages=0. Stable ordering by createdAt descending then id ascending unless catalog sort supplied. Optional q: string 1–100, case-insensitive name/description search; category enum as equipment fields; location exact trimmed string 1–120; minPrice/maxPrice integer 0–1000000, min ≤ max; available true/false; startDate/endDate YYYY-MM-DD supplied together, end ≥ start, filters out blocked/Confirmed/Active dates and unavailable equipment; sort newest (default), priceAsc, priceDesc, name. Archived listings always excluded.",
+    "code": "200"
+  },
+  {
+    "method": "GET",
+    "url": "/api/v1/equipment/:id",
+    "name": "Equipment and public vendor details",
+    "group": "Customer equipment browsing",
+    "role": null,
+    "body": null,
+    "response": {
+      "data": {
+        "id": "44444444-4444-4444-8444-000000000001",
+        "vendorId": "11111111-1111-4111-8111-111111111111",
+        "name": "20-ton Tracked Excavator",
+        "imageUrl": "https://images.pexels.com/photos/20296265/pexels-photo-20296265.jpeg",
+        "category": "Excavators",
+        "description": "Hydraulic excavator for foundations and grading.",
+        "location": "Karachi",
+        "condition": "Good",
+        "pricePerDay": 15000,
+        "rating": null,
+        "available": true,
+        "archivedAt": null,
+        "createdAt": "2026-12-03T00:00:00.000Z",
+        "updatedAt": "2026-12-03T00:00:00.000Z",
+        "vendor": {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "firstName": "Ali",
+          "lastName": "Builders"
+        }
+      }
+    },
+    "fields": "",
+    "query": "",
+    "code": 200
+  },
+  {
+    "method": "POST",
+    "url": "/api/v1/customer/bookings",
+    "name": "Request rental",
+    "group": "Customer bookings",
+    "role": "customer",
+    "body": {
+      "equipmentId": "{{equipmentId}}",
+      "startDate": "{{startDate}}",
+      "endDate": "{{endDate}}"
+    },
+    "response": {
+      "data": {
+        "id": "55555555-5555-4555-8555-000000000001",
+        "customerId": "33333333-3333-4333-8333-333333333333",
+        "customerEmail": "user@gmail.com",
+        "vendorId": "11111111-1111-4111-8111-111111111111",
+        "equipmentId": "44444444-4444-4444-8444-000000000001",
+        "equipment": {
+          "id": "44444444-4444-4444-8444-000000000001",
+          "vendorId": "11111111-1111-4111-8111-111111111111",
+          "name": "20-ton Tracked Excavator",
+          "imageUrl": "https://images.pexels.com/photos/20296265/pexels-photo-20296265.jpeg",
+          "category": "Excavators",
+          "description": "Hydraulic excavator for foundations and grading.",
+          "location": "Karachi",
+          "condition": "Good",
+          "pricePerDay": 15000,
+          "rating": null,
+          "available": true,
+          "archivedAt": null,
+          "createdAt": "2026-12-03T00:00:00.000Z",
+          "updatedAt": "2026-12-03T00:00:00.000Z"
+        },
+        "startDate": "2026-12-10",
+        "endDate": "2026-12-12",
+        "status": "Pending",
+        "pricePerDay": 15000,
+        "durationDays": 3,
+        "totalAmount": 45000,
+        "createdAt": "2026-12-03T00:00:00.000Z",
+        "updatedAt": "2026-12-03T00:00:00.000Z"
+      }
+    },
+    "fields": "Required: equipmentId UUID; startDate/endDate real YYYY-MM-DD dates, start ≥ today in BUSINESS_TIMEZONE, end ≥ start, inclusive duration ≤365 days. No total, rate, customerId or vendorId accepted.",
+    "query": "",
+    "code": 201
+  },
+  {
+    "method": "GET",
+    "url": "/api/v1/customer/bookings",
+    "name": "List own bookings",
+    "group": "Customer bookings",
+    "role": "customer",
+    "body": null,
+    "response": {
+      "data": [
+        {
+          "id": "55555555-5555-4555-8555-000000000001",
+          "customerId": "33333333-3333-4333-8333-333333333333",
+          "customerEmail": "user@gmail.com",
+          "vendorId": "11111111-1111-4111-8111-111111111111",
+          "equipmentId": "44444444-4444-4444-8444-000000000001",
+          "equipment": {
+            "id": "44444444-4444-4444-8444-000000000001",
+            "vendorId": "11111111-1111-4111-8111-111111111111",
+            "name": "20-ton Tracked Excavator",
+            "imageUrl": "https://images.pexels.com/photos/20296265/pexels-photo-20296265.jpeg",
+            "category": "Excavators",
+            "description": "Hydraulic excavator for foundations and grading.",
+            "location": "Karachi",
+            "condition": "Good",
+            "pricePerDay": 15000,
+            "rating": null,
+            "available": true,
+            "archivedAt": null,
+            "createdAt": "2026-12-03T00:00:00.000Z",
+            "updatedAt": "2026-12-03T00:00:00.000Z"
+          },
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-12",
+          "status": "Pending",
+          "pricePerDay": 15000,
+          "durationDays": 3,
+          "totalAmount": 45000,
+          "createdAt": "2026-12-03T00:00:00.000Z",
+          "updatedAt": "2026-12-03T00:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    },
+    "fields": "",
+    "query": "page: integer, default 1, range 1–100000. limit: integer, default 20, range 1–100. Returns data array and meta {page,limit,total,totalPages}; no results gives totalPages=0. Stable ordering by createdAt descending then id ascending unless catalog sort supplied. Optional status: Pending/Confirmed/Rejected/Active/Completed/Cancelled; q string 1–100 searches snapshot name or customer email; view all (default), rentals (Confirmed/Active only), history (all statuses, matching Flutter history screen). status intersects view.",
+    "code": 200
+  },
+  {
+    "method": "GET",
+    "url": "/api/v1/customer/bookings/:id",
+    "name": "Read own booking",
+    "group": "Customer bookings",
+    "role": "customer",
+    "body": null,
+    "response": {
+      "data": {
+        "id": "55555555-5555-4555-8555-000000000001",
+        "customerId": "33333333-3333-4333-8333-333333333333",
+        "customerEmail": "user@gmail.com",
+        "vendorId": "11111111-1111-4111-8111-111111111111",
+        "equipmentId": "44444444-4444-4444-8444-000000000001",
+        "equipment": {
+          "id": "44444444-4444-4444-8444-000000000001",
+          "vendorId": "11111111-1111-4111-8111-111111111111",
+          "name": "20-ton Tracked Excavator",
+          "imageUrl": "https://images.pexels.com/photos/20296265/pexels-photo-20296265.jpeg",
+          "category": "Excavators",
+          "description": "Hydraulic excavator for foundations and grading.",
+          "location": "Karachi",
+          "condition": "Good",
+          "pricePerDay": 15000,
+          "rating": null,
+          "available": true,
+          "archivedAt": null,
+          "createdAt": "2026-12-03T00:00:00.000Z",
+          "updatedAt": "2026-12-03T00:00:00.000Z"
+        },
+        "startDate": "2026-12-10",
+        "endDate": "2026-12-12",
+        "status": "Pending",
+        "pricePerDay": 15000,
+        "durationDays": 3,
+        "totalAmount": 45000,
+        "createdAt": "2026-12-03T00:00:00.000Z",
+        "updatedAt": "2026-12-03T00:00:00.000Z"
+      }
+    },
+    "fields": "",
+    "query": "",
+    "code": 200
+  },
+  {
+    "method": "POST",
+    "url": "/api/v1/customer/bookings/:id/cancel",
+    "name": "Cancel own pending or confirmed booking",
+    "group": "Customer bookings",
+    "role": "customer",
+    "body": null,
+    "response": {
+      "data": {
+        "id": "55555555-5555-4555-8555-000000000001",
+        "customerId": "33333333-3333-4333-8333-333333333333",
+        "customerEmail": "user@gmail.com",
+        "vendorId": "11111111-1111-4111-8111-111111111111",
+        "equipmentId": "44444444-4444-4444-8444-000000000001",
+        "equipment": {
+          "id": "44444444-4444-4444-8444-000000000001",
+          "vendorId": "11111111-1111-4111-8111-111111111111",
+          "name": "20-ton Tracked Excavator",
+          "imageUrl": "https://images.pexels.com/photos/20296265/pexels-photo-20296265.jpeg",
+          "category": "Excavators",
+          "description": "Hydraulic excavator for foundations and grading.",
+          "location": "Karachi",
+          "condition": "Good",
+          "pricePerDay": 15000,
+          "rating": null,
+          "available": true,
+          "archivedAt": null,
+          "createdAt": "2026-12-03T00:00:00.000Z",
+          "updatedAt": "2026-12-03T00:00:00.000Z"
+        },
+        "startDate": "2026-12-10",
+        "endDate": "2026-12-12",
+        "status": "Cancelled",
+        "pricePerDay": 15000,
+        "durationDays": 3,
+        "totalAmount": 45000,
+        "createdAt": "2026-12-03T00:00:00.000Z",
+        "updatedAt": "2026-12-03T00:00:00.000Z"
+      }
+    },
+    "fields": "",
+    "query": "",
+    "code": 200
+  },
+  {
+    "method": "GET",
+    "url": "/api/v1/vendor/dashboard",
+    "name": "Vendor dashboard",
+    "group": "Vendor dashboard",
+    "role": "vendor",
+    "body": null,
+    "response": {
+      "data": {
+        "equipmentCount": 4,
+        "pendingRequests": 1,
+        "activeRentals": 0,
+        "bookingsByStatus": {
+          "Pending": 1,
+          "Confirmed": 1,
+          "Rejected": 0,
+          "Active": 0,
+          "Completed": 0,
+          "Cancelled": 0
+        },
+        "recentRequests": [
+          {
+            "id": "55555555-5555-4555-8555-000000000001",
+            "customerId": "33333333-3333-4333-8333-333333333333",
+            "customerEmail": "user@gmail.com",
+            "vendorId": "11111111-1111-4111-8111-111111111111",
+            "equipmentId": "44444444-4444-4444-8444-000000000001",
+            "equipment": {
+              "id": "44444444-4444-4444-8444-000000000001",
+              "vendorId": "11111111-1111-4111-8111-111111111111",
+              "name": "20-ton Tracked Excavator",
+              "imageUrl": "https://images.pexels.com/photos/20296265/pexels-photo-20296265.jpeg",
+              "category": "Excavators",
+              "description": "Hydraulic excavator for foundations and grading.",
+              "location": "Karachi",
+              "condition": "Good",
+              "pricePerDay": 15000,
+              "rating": null,
+              "available": true,
+              "archivedAt": null,
+              "createdAt": "2026-12-03T00:00:00.000Z",
+              "updatedAt": "2026-12-03T00:00:00.000Z"
+            },
+            "startDate": "2026-12-10",
+            "endDate": "2026-12-12",
+            "status": "Pending",
+            "pricePerDay": 15000,
+            "durationDays": 3,
+            "totalAmount": 45000,
+            "createdAt": "2026-12-03T00:00:00.000Z",
+            "updatedAt": "2026-12-03T00:00:00.000Z"
+          }
+        ]
+      }
+    },
+    "fields": "",
+    "query": "",
+    "code": 200
+  },
+  {
+    "method": "GET",
+    "url": "/api/v1/vendor/equipment",
+    "name": "List own inventory",
+    "group": "Vendor equipment",
+    "role": "vendor",
+    "body": null,
+    "response": {
+      "data": [
+        {
+          "id": "44444444-4444-4444-8444-000000000001",
+          "vendorId": "11111111-1111-4111-8111-111111111111",
+          "name": "20-ton Tracked Excavator",
+          "imageUrl": "https://images.pexels.com/photos/20296265/pexels-photo-20296265.jpeg",
+          "category": "Excavators",
+          "description": "Hydraulic excavator for foundations and grading.",
+          "location": "Karachi",
+          "condition": "Good",
+          "pricePerDay": 15000,
+          "rating": null,
+          "available": true,
+          "archivedAt": null,
+          "createdAt": "2026-12-03T00:00:00.000Z",
+          "updatedAt": "2026-12-03T00:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    },
+    "fields": "",
+    "query": "page: integer, default 1, range 1–100000. limit: integer, default 20, range 1–100. Returns data array and meta {page,limit,total,totalPages}; no results gives totalPages=0. Stable ordering by createdAt descending then id ascending unless catalog sort supplied. Optional archived: true/false, default false. true selects only archived listings; false selects only non-archived listings.",
+    "code": 200
+  },
+  {
+    "method": "POST",
+    "url": "/api/v1/vendor/equipment",
+    "name": "Add equipment",
+    "group": "Vendor equipment",
+    "role": "vendor",
+    "body": {
+      "name": "20-ton Tracked Excavator",
+      "imageUrl": "https://images.pexels.com/photos/20296265/pexels-photo-20296265.jpeg",
+      "category": "Excavators",
+      "description": "Hydraulic excavator for foundations and grading.",
+      "location": "Karachi",
+      "condition": "Good",
+      "pricePerDay": 15000,
+      "available": true
+    },
+    "response": {
+      "data": {
+        "id": "44444444-4444-4444-8444-000000000001",
+        "vendorId": "11111111-1111-4111-8111-111111111111",
+        "name": "20-ton Tracked Excavator",
+        "imageUrl": "https://images.pexels.com/photos/20296265/pexels-photo-20296265.jpeg",
+        "category": "Excavators",
+        "description": "Hydraulic excavator for foundations and grading.",
+        "location": "Karachi",
+        "condition": "Good",
+        "pricePerDay": 15000,
+        "rating": null,
+        "available": true,
+        "archivedAt": null,
+        "createdAt": "2026-12-03T00:00:00.000Z",
+        "updatedAt": "2026-12-03T00:00:00.000Z"
+      }
+    },
+    "fields": "Required: name string 1–120; imageUrl HTTPS URL ≤2048; category one of Excavators, Drills, Concrete Mixers, Scaffolding, Welding Machines, Safety Gear, Cranes; description string 1–5000; location string 1–120; condition Excellent/Good/Fair; pricePerDay integer 1–1000000 (whole PKR). Optional: available boolean, default true. All text trimmed except URL. rating is read-only nullable legacy display data. vendorId, id, archivedAt are server-managed.",
+    "query": "",
+    "code": 201
+  },
+  {
+    "method": "GET",
+    "url": "/api/v1/vendor/equipment/:id",
+    "name": "Read own listing including archived",
+    "group": "Vendor equipment",
+    "role": "vendor",
+    "body": null,
+    "response": {
+      "data": {
+        "id": "44444444-4444-4444-8444-000000000001",
+        "vendorId": "11111111-1111-4111-8111-111111111111",
+        "name": "20-ton Tracked Excavator",
+        "imageUrl": "https://images.pexels.com/photos/20296265/pexels-photo-20296265.jpeg",
+        "category": "Excavators",
+        "description": "Hydraulic excavator for foundations and grading.",
+        "location": "Karachi",
+        "condition": "Good",
+        "pricePerDay": 15000,
+        "rating": null,
+        "available": true,
+        "archivedAt": null,
+        "createdAt": "2026-12-03T00:00:00.000Z",
+        "updatedAt": "2026-12-03T00:00:00.000Z"
+      }
+    },
+    "fields": "",
+    "query": "",
+    "code": 200
+  },
+  {
+    "method": "PATCH",
+    "url": "/api/v1/vendor/equipment/:id",
+    "name": "Edit listing or toggle availability",
+    "group": "Vendor equipment",
+    "role": "vendor",
+    "body": {
+      "pricePerDay": 16000,
+      "available": true
+    },
+    "response": {
+      "data": {
+        "id": "44444444-4444-4444-8444-000000000001",
+        "vendorId": "11111111-1111-4111-8111-111111111111",
+        "name": "20-ton Tracked Excavator",
+        "imageUrl": "https://images.pexels.com/photos/20296265/pexels-photo-20296265.jpeg",
+        "category": "Excavators",
+        "description": "Hydraulic excavator for foundations and grading.",
+        "location": "Karachi",
+        "condition": "Good",
+        "pricePerDay": 16000,
+        "rating": null,
+        "available": true,
+        "archivedAt": null,
+        "createdAt": "2026-12-03T00:00:00.000Z",
+        "updatedAt": "2026-12-03T00:00:00.000Z"
+      }
+    },
+    "fields": "At least one field required. All fields from Add equipment are optional here with identical types and limits. Unknown fields rejected. Required: name string 1–120; imageUrl HTTPS URL ≤2048; category one of Excavators, Drills, Concrete Mixers, Scaffolding, Welding Machines, Safety Gear, Cranes; description string 1–5000; location string 1–120; condition Excellent/Good/Fair; pricePerDay integer 1–1000000 (whole PKR). Optional: available boolean, default true. All text trimmed except URL. rating is read-only nullable legacy display data. vendorId, id, archivedAt are server-managed.",
+    "query": "",
+    "code": 200
+  },
+  {
+    "method": "POST",
+    "url": "/api/v1/vendor/equipment/:id/archive",
+    "name": "Archive retired listing",
+    "group": "Vendor equipment",
+    "role": "vendor",
+    "body": null,
+    "response": {
+      "data": {
+        "id": "44444444-4444-4444-8444-000000000001",
+        "vendorId": "11111111-1111-4111-8111-111111111111",
+        "name": "20-ton Tracked Excavator",
+        "imageUrl": "https://images.pexels.com/photos/20296265/pexels-photo-20296265.jpeg",
+        "category": "Excavators",
+        "description": "Hydraulic excavator for foundations and grading.",
+        "location": "Karachi",
+        "condition": "Good",
+        "pricePerDay": 15000,
+        "rating": null,
+        "available": false,
+        "archivedAt": "2026-12-03T00:00:00.000Z",
+        "createdAt": "2026-12-03T00:00:00.000Z",
+        "updatedAt": "2026-12-03T00:00:00.000Z"
+      }
+    },
+    "fields": "No body. Returns 409 while Confirmed/Active rentals remain. Pending requests become Rejected. Historical snapshots remain unchanged. Repeated archive is idempotent.",
+    "query": "",
+    "code": 200
+  },
+  {
+    "method": "GET",
+    "url": "/api/v1/vendor/bookings",
+    "name": "Vendor requests, rentals and history",
+    "group": "Vendor requests/rentals",
+    "role": "vendor",
+    "body": null,
+    "response": {
+      "data": [
+        {
+          "id": "55555555-5555-4555-8555-000000000001",
+          "customerId": "33333333-3333-4333-8333-333333333333",
+          "customerEmail": "user@gmail.com",
+          "vendorId": "11111111-1111-4111-8111-111111111111",
+          "equipmentId": "44444444-4444-4444-8444-000000000001",
+          "equipment": {
+            "id": "44444444-4444-4444-8444-000000000001",
+            "vendorId": "11111111-1111-4111-8111-111111111111",
+            "name": "20-ton Tracked Excavator",
+            "imageUrl": "https://images.pexels.com/photos/20296265/pexels-photo-20296265.jpeg",
+            "category": "Excavators",
+            "description": "Hydraulic excavator for foundations and grading.",
+            "location": "Karachi",
+            "condition": "Good",
+            "pricePerDay": 15000,
+            "rating": null,
+            "available": true,
+            "archivedAt": null,
+            "createdAt": "2026-12-03T00:00:00.000Z",
+            "updatedAt": "2026-12-03T00:00:00.000Z"
+          },
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-12",
+          "status": "Pending",
+          "pricePerDay": 15000,
+          "durationDays": 3,
+          "totalAmount": 45000,
+          "createdAt": "2026-12-03T00:00:00.000Z",
+          "updatedAt": "2026-12-03T00:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    },
+    "fields": "",
+    "query": "page: integer, default 1, range 1–100000. limit: integer, default 20, range 1–100. Returns data array and meta {page,limit,total,totalPages}; no results gives totalPages=0. Stable ordering by createdAt descending then id ascending unless catalog sort supplied. Optional status: Pending/Confirmed/Rejected/Active/Completed/Cancelled; q string 1–100 searches snapshot name or customer email; view all (default), rentals (Confirmed/Active only), history (all statuses, matching Flutter history screen). status intersects view.",
+    "code": 200
+  },
+  {
+    "method": "GET",
+    "url": "/api/v1/vendor/bookings/:id",
+    "name": "Read vendor booking",
+    "group": "Vendor requests/rentals",
+    "role": "vendor",
+    "body": null,
+    "response": {
+      "data": {
+        "id": "55555555-5555-4555-8555-000000000001",
+        "customerId": "33333333-3333-4333-8333-333333333333",
+        "customerEmail": "user@gmail.com",
+        "vendorId": "11111111-1111-4111-8111-111111111111",
+        "equipmentId": "44444444-4444-4444-8444-000000000001",
+        "equipment": {
+          "id": "44444444-4444-4444-8444-000000000001",
+          "vendorId": "11111111-1111-4111-8111-111111111111",
+          "name": "20-ton Tracked Excavator",
+          "imageUrl": "https://images.pexels.com/photos/20296265/pexels-photo-20296265.jpeg",
+          "category": "Excavators",
+          "description": "Hydraulic excavator for foundations and grading.",
+          "location": "Karachi",
+          "condition": "Good",
+          "pricePerDay": 15000,
+          "rating": null,
+          "available": true,
+          "archivedAt": null,
+          "createdAt": "2026-12-03T00:00:00.000Z",
+          "updatedAt": "2026-12-03T00:00:00.000Z"
+        },
+        "startDate": "2026-12-10",
+        "endDate": "2026-12-12",
+        "status": "Pending",
+        "pricePerDay": 15000,
+        "durationDays": 3,
+        "totalAmount": 45000,
+        "createdAt": "2026-12-03T00:00:00.000Z",
+        "updatedAt": "2026-12-03T00:00:00.000Z"
+      }
+    },
+    "fields": "",
+    "query": "",
+    "code": 200
+  },
+  {
+    "method": "PATCH",
+    "url": "/api/v1/vendor/bookings/:id/status",
+    "name": "Approve, reject, start or complete",
+    "group": "Vendor requests/rentals",
+    "role": "vendor",
+    "body": {
+      "status": "Confirmed"
+    },
+    "response": {
+      "data": {
+        "id": "55555555-5555-4555-8555-000000000001",
+        "customerId": "33333333-3333-4333-8333-333333333333",
+        "customerEmail": "user@gmail.com",
+        "vendorId": "11111111-1111-4111-8111-111111111111",
+        "equipmentId": "44444444-4444-4444-8444-000000000001",
+        "equipment": {
+          "id": "44444444-4444-4444-8444-000000000001",
+          "vendorId": "11111111-1111-4111-8111-111111111111",
+          "name": "20-ton Tracked Excavator",
+          "imageUrl": "https://images.pexels.com/photos/20296265/pexels-photo-20296265.jpeg",
+          "category": "Excavators",
+          "description": "Hydraulic excavator for foundations and grading.",
+          "location": "Karachi",
+          "condition": "Good",
+          "pricePerDay": 15000,
+          "rating": null,
+          "available": true,
+          "archivedAt": null,
+          "createdAt": "2026-12-03T00:00:00.000Z",
+          "updatedAt": "2026-12-03T00:00:00.000Z"
+        },
+        "startDate": "2026-12-10",
+        "endDate": "2026-12-12",
+        "status": "Confirmed",
+        "pricePerDay": 15000,
+        "durationDays": 3,
+        "totalAmount": 45000,
+        "createdAt": "2026-12-03T00:00:00.000Z",
+        "updatedAt": "2026-12-03T00:00:00.000Z"
+      }
+    },
+    "fields": "Required: status exactly Confirmed, Rejected, Active or Completed. Valid transitions: Pending→Confirmed/Rejected; Confirmed→Active; Active→Completed. Approval rechecks availability and start date. Other transitions return 409. No calendar gating on handover/return beyond state transitions, matching Flutter.",
+    "query": "",
+    "code": 200
+  },
+  {
+    "method": "GET",
+    "url": "/api/v1/vendor/equipment/:id/blocks",
+    "name": "List availability blocks",
+    "group": "Vendor availability",
+    "role": "vendor",
+    "body": null,
+    "response": {
+      "data": [
+        {
+          "id": "66666666-6666-4666-8666-000000000001",
+          "equipmentId": "44444444-4444-4444-8444-000000000001",
+          "startDate": "2026-12-20",
+          "endDate": "2026-12-21",
+          "reason": "Maintenance",
+          "createdAt": "2026-12-03T00:00:00.000Z",
+          "updatedAt": "2026-12-03T00:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    },
+    "fields": "",
+    "query": "page: integer, default 1, range 1–100000. limit: integer, default 20, range 1–100. Returns data array and meta {page,limit,total,totalPages}; no results gives totalPages=0. Stable ordering by createdAt descending then id ascending unless catalog sort supplied. Optional startDate/endDate: YYYY-MM-DD, supplied together, end ≥ start; returns blocks overlapping that range. Use vendor bookings with view=rentals for Booked calendar dates.",
+    "code": 200
+  },
+  {
+    "method": "POST",
+    "url": "/api/v1/vendor/equipment/:id/blocks",
+    "name": "Block date range",
+    "group": "Vendor availability",
+    "role": "vendor",
+    "body": {
+      "startDate": "{{blockStartDate}}",
+      "endDate": "{{blockEndDate}}",
+      "reason": "Maintenance"
+    },
+    "response": {
+      "data": {
+        "id": "66666666-6666-4666-8666-000000000001",
+        "equipmentId": "44444444-4444-4444-8444-000000000001",
+        "startDate": "2026-12-20",
+        "endDate": "2026-12-21",
+        "reason": "Maintenance",
+        "createdAt": "2026-12-03T00:00:00.000Z",
+        "updatedAt": "2026-12-03T00:00:00.000Z"
+      }
+    },
+    "fields": "Required: startDate/endDate YYYY-MM-DD, start ≥ today, end ≥ start, ≤365 inclusive days. Optional reason string ≤300, default empty. Overlapping blocks or Confirmed/Active bookings return 409.",
+    "query": "",
+    "code": 201
+  },
+  {
+    "method": "DELETE",
+    "url": "/api/v1/vendor/equipment/:id/blocks/:blockId",
+    "name": "Remove entire availability block",
+    "group": "Vendor availability",
+    "role": "vendor",
+    "body": null,
+    "response": {
+      "data": {
+        "message": "Availability block removed"
+      }
+    },
+    "fields": "No body. Deletes the whole block; to unblock one day within a range, remove the block then create the remaining ranges. Each new block is revalidated.",
+    "query": "",
+    "code": 200
+  }
+]
