@@ -1,183 +1,202 @@
-BuildRent — Construction Equipment Rental App
-BuildRent is a full-stack equipment rental application that connects customers who need construction machinery with vendors who rent it out. The platform streamlines equipment discovery, rental requests, inventory management and booking tracking through a role-based Flutter interface and a REST API backed by PostgreSQL.
-Overview
-BuildRent provides two connected experiences: customers can discover equipment and request rentals, while vendors can manage listings, approve requests, track active rentals and control equipment availability. Rental prices are calculated in Pakistani rupees (PKR) using daily rates.
-Features
-Customer
-- Register and sign in with a customer account.
-- Browse construction equipment by city, category and search criteria.
-- View equipment specifications, condition, location, availability and daily rental prices.
-- Save equipment to a favorites list within the app session.
-- Select rental dates, review the estimated total and submit a booking request.
-- View booking details, track rental status and cancel eligible bookings.
-- View account details and booking summaries.
-Vendor
-- Register and sign in with a vendor account.
-- View a dashboard with equipment counts, pending requests, active rentals and recent bookings.
-- Add, edit and manage equipment listings and their availability.
-- Review rental requests and approve or reject them.
-- Manage equipment handover, active rentals and completed returns.
-- View rental history and manage blocked dates through an availability calendar.
-Shared Functionality
-- Role-based navigation and access control.
-- REST API integration for authentication, catalog, bookings and vendor management.
-- Access and refresh token handling with authenticated requests.
-- Server-side validation of rental dates, availability and pricing.
-- Booking history that preserves agreed prices and equipment details.
-- Light and dark themes with locally saved theme preferences.
-Technology Stack
-Layer	Technologies
-Frontend:	Flutter, Dart, GetX, Material Design
-API communication:	Dart HTTP package, JSON, REST
-Backend:	Node.js 22+, Express 5
-Database:	PostgreSQL, Sequelize 6, Sequelize CLI
-Authentication:	JWT access tokens, rotating refresh tokens, bcrypt
-API validation and protection:	Zod, Helmet, CORS, Express Rate Limit
-Additional frontend dependencies:	Firebase Core, Flutter Map, Geolocator, LatLong2, URL Launcher, SharedPreferences
-API testing:	Node.js test runner, Supertest, Postman, Newman
-The Flutter application handles the user interface, state management and HTTP requests. The Express API authenticates users, enforces role and ownership rules, validates booking operations and stores shared application data in PostgreSQL.
+# BuildRent App
 
-Firebase Core is initialized by the frontend, but the current account and rental workflows communicate with the Express API rather than using Firebase as their primary database or authentication provider.
-Project Structure
+**A full-stack construction equipment rental platform built with Flutter, Node.js, Express and PostgreSQL.**
+
+BuildRent connects customers who need construction equipment with vendors who provide rental machinery. It simplifies equipment discovery, rental requests, inventory management and booking tracking through a role-based application backed by a REST API.
+
+## Key Features
+
+### Customer
+
+- Account registration, login, profile viewing and booking summaries.
+- Browse equipment using city, category and search filters.
+- View equipment details, availability and daily rental prices in PKR.
+- Save favorite equipment within the current app session.
+- Select rental dates, view estimated costs and submit rental requests.
+- Track booking status and cancel eligible bookings.
+
+### Vendor
+
+- Dashboard with equipment statistics, pending requests and active rentals.
+- Create and edit equipment listings, prices and availability.
+- Review booking requests and approve or reject them.
+- Manage equipment handover, active rentals and completed returns.
+- View rental history and block or unblock availability dates.
+
+### Shared Functionality
+
+- Role-based authentication and authorization.
+- REST API integration with JWT access tokens and rotating refresh tokens.
+- Server-side booking validation and overlap prevention.
+- Inclusive daily rental pricing and preservation of original booking prices.
+- Reactive state management with GetX.
+- Light and dark themes with persisted theme preferences.
+
+## Technology Stack
+
+| Layer | Technologies |
+| --- | --- |
+| Frontend | Flutter, Dart, GetX, Material Design |
+| API communication | HTTP, JSON, REST APIs |
+| Backend | Node.js, Express.js |
+| Database | PostgreSQL, Sequelize ORM |
+| Authentication | JWT, refresh tokens, bcrypt |
+| Validation and security | Zod, Helmet, CORS, Express Rate Limit |
+| Additional frontend tools | Firebase Core, SharedPreferences, Flutter Map, Geolocator |
+| Testing | Supertest, Postman, Newman |
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    C[Customer] --> F[Flutter / GetX]
+    V[Vendor] --> F
+    F <-->|REST API / JSON| B[Node.js / Express]
+    B <-->|Sequelize ORM| D[(PostgreSQL)]
+```
+
+The Flutter frontend handles the interface, navigation and application state. It communicates with the Express backend to authenticate users, fetch equipment and manage rentals. PostgreSQL stores accounts, equipment, bookings, availability blocks and refresh sessions.
+
+Firebase Core is initialized by the Flutter app, while account authentication and rental data are handled by the REST API and PostgreSQL. SharedPreferences is used for local theme preferences.
+
+## Project Structure
+
+```text
 BuildRent-App/
-├── build_rent_proj/             # Flutter frontend
+├── build_rent_proj/          # Flutter frontend
+│   ├── lib/
+│   │   ├── app/
+│   │   ├── constants/
+│   │   ├── controllers/
+│   │   ├── model/
+│   │   ├── view/
+│   │   └── widgets/
+│   ├── assets/
 │   ├── android/
 │   ├── web/
-│   ├── assets/images/
-│   ├── lib/
-│   │   ├── app/                 # Application theme
-│   │   ├── constants/           # API URLs, colors and assets
-│   │   ├── controllers/         # GetX state and API operations
-│   │   ├── model/               # Application data models
-│   │   ├── view/                # Customer and vendor screens
-│   │   ├── widgets/             # Reusable UI components
-│   │   └── main.dart
-│   ├── pubspec.yaml
 │   └── README.md
-├── build_rent_backend/          # Express REST API
+├── build_rent_backend/       # Node.js / Express backend
 │   ├── src/
-│   │   ├── config/
-│   │   ├── controllers/
-│   │   ├── middleware/
-│   │   ├── models/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   ├── utils/
-│   │   └── validators/
 │   ├── migrations/
 │   ├── seeders/
-│   ├── scripts/
 │   ├── tests/
 │   ├── docs/
 │   ├── postman/
 │   ├── .env.example
-│   ├── package.json
 │   └── README.md
 └── README.md
-Getting Started
-Prerequisites
+```
+
+## Getting Started
+
+### Prerequisites
+
 - Git
-- Flutter SDK with Dart compatible with the frontend's SDK constraint (^3.14.0)
+- Flutter SDK with Dart compatible with the project's SDK constraint (`^3.14.0`)
 - Node.js 22 or later and npm
-- A running PostgreSQL server and a database role with appropriate permissions
+- A running PostgreSQL server
 - Chrome, an Android emulator or an Android device
-- Firebase configuration for the selected frontend platform (the app initializes Firebase Core at startup)
-1. Clone the repository
+- Firebase configuration for the chosen frontend platform
+
+### 1. Clone the repository
+
+```bash
 git clone https://github.com/arisha-30/BuildRent-App.git
 cd BuildRent-App
-2. Start the backend
+```
+
+### 2. Configure and run the backend
+
+```bash
 cd build_rent_backend
 npm ci
-Copy .env.example to .env (PowerShell):
-Copy-Item .env.example .env
-On Linux or macOS, use cp .env.example .env instead.
+```
 
-Edit .env to configure PostgreSQL, the API server and authentication secrets. The current local database configuration uses:
-Setting	Local development value
-HOST:	127.0.0.1
-PORT:	3000
-DB_HOST:	127.0.0.1
-DB_PORT:	5432
-DB_NAME:	build_rent_dev
-DB_SCHEMA:	buildrent
-DB_TEST_NAME:	build_rent_api_test_db
-DB_USER, DB_PASSWORD:	Your PostgreSQL credentials
-ACCESS_TOKEN_SECRET:	A random secret of at least 48 characters
-CORS_ORIGINS:	Comma-separated permitted web frontend origins
-Update any database connection URL in the template to match these settings. Keep all other required environment variables consistent with .env.example.
+Copy `.env.example` to `.env` and configure the database credentials, token secret and allowed web origins. The current development configuration uses PostgreSQL on port `5432`, database `build_rent_dev`, schema `buildrent` and API port `3000`.
 
-For a fresh development database, initialize the schema and optionally load sample data:
+For a fresh development database, run:
+
+```bash
 npm run db:create
 npm run migrate
 npm run seed
 npm start
-The database creation command requires suitable PostgreSQL permissions. If the database has already been provisioned, skip database creation. For an existing migrated and seeded database, start the backend with npm start.
-The current setup uses an existing PostgreSQL server on port 5432. Do not run the historical db:local helper unless intentionally configuring a separate database cluster.
+```
 
-The backend runs at http://localhost:3000. Verify the API is reachable using:
-- GET /health — server health
-- GET /ready — database connectivity
-- /api/v1 — versioned application endpoints
-3. Connect and run the Flutter frontend
-Open another terminal from the repository root:
+Database creation requires appropriate PostgreSQL permissions. Seed data is optional; for an existing migrated database, run `npm start`.
+
+The current setup uses an existing PostgreSQL server, not the retired local cluster helper. See the [backend README](build_rent_backend/README.md) for database configuration and test setup.
+
+### 3. Configure and run the frontend
+
+Open a second terminal from the repository root:
+
+```bash
 cd build_rent_proj
 flutter pub get
-Open [lib/constants/api_constants.dart](build_rent_proj/lib/constants/api_constants.dart) inside the frontend and update serverUrl to your running backend address.
+```
 
-For local Chrome development:
-static const String serverUrl = 'http://localhost:3000';
-Keep the existing baseUrl definition, which appends /api/v1.
+Update `serverUrl` in [api_constants.dart](build_rent_proj/lib/constants/api_constants.dart) to point to your running backend. The app automatically appends `/api/v1` to the server URL.
 
-Add the Flutter web origin to the backend's CORS_ORIGINS environment variable. For example, add http://localhost:8080 and restart the API, then run:
+For local web development, use `http://localhost:3000`, add `http://localhost:8080` to the backend's `CORS_ORIGINS` and restart the backend.
+
+```bash
 flutter run -d chrome --web-port=8080
-For Android emulators, use http://10.0.2.2:3000 where supported. For physical devices, use a reachable LAN or HTTPS API address and configure the backend bind address and network access appropriately. Local HTTP on Android may require a development-only cleartext traffic configuration.
+```
 
-The repository currently points to an ngrok HTTPS URL. To use an ngrok tunnel instead of a local URL, start the backend, open a tunnel to port 3000 and update serverUrl with the current tunnel address.
+For Android, run `flutter run` with a connected emulator or device. Use an API address reachable from that device; the standard Android emulator can use `http://10.0.2.2:3000`. Android may require development-only cleartext HTTP configuration.
 
-For an Android device or emulator, the standard command is:
-flutter run
-REST API Overview
-Application endpoints are relative to /api/v1.
-Module	Method and endpoint
-Authentication	POST /auth/register, POST /auth/login, POST /auth/refresh, POST /auth/logout
-Current account	GET /auth/me
-Equipment catalog	GET /equipment, GET /equipment/:id
-Customer bookings	GET /customer/bookings, POST /customer/bookings
-Booking details and cancellation	GET /customer/bookings/:id, POST /customer/bookings/:id/cancel
-Vendor dashboard	GET /vendor/dashboard
-Vendor inventory	GET /vendor/equipment, POST /vendor/equipment, GET /vendor/equipment/:id, PATCH /vendor/equipment/:id
-Inventory archive (backend)	POST /vendor/equipment/:id/archive
-Vendor bookings	GET /vendor/bookings, GET /vendor/bookings/:id, PATCH /vendor/bookings/:id/status
-Availability	GET /vendor/equipment/:id/blocks, POST /vendor/equipment/:id/blocks, DELETE /vendor/equipment/:id/blocks/:blockId
-Protected endpoints require an Authorization: Bearer <accessToken> header. The Flutter authentication controller refreshes expired access tokens and retries eligible unauthorized requests.
-A pending booking does not reserve equipment until it is approved. The API checks availability and rejects conflicting confirmed or active rentals and blocked dates. The booking total is calculated using inclusive rental days:
+For remote testing, configure an active ngrok or deployed HTTPS URL. The committed ngrok URL is not assumed to be permanently available.
 
-Total rental amount = Daily rate × (End date − Start date + 1 day)
-Database
-Table	Purpose
-accounts	Customer and vendor accounts
-equipment	Vendor-owned equipment listings
-bookings	Rental requests, pricing snapshots and booking status
-availability_blocks	Dates on which equipment cannot be booked
-refresh_sessions	Refresh token sessions and revocation records
-The backend uses migrations, database constraints and transactional locking to protect booking consistency and prevent conflicting approvals. Development seed data provides equipment and example customer/vendor accounts; see the backend documentation for the demo setup.
-Testing and Build
-Backend (configure the separate test database first):
-cd build_rent_backend
-npm test
-The backend also includes a Postman collection and environment in [postman/](build_rent_backend/postman/). Follow the backend README before running the collection, because it creates demonstration records.
+See the [frontend README](build_rent_proj/README.md) for detailed setup and configuration.
 
-Frontend (from the frontend directory):
-flutter analyze
-flutter build web
-Documentation
-- [Frontend README](build_rent_proj/README.md)
-- [Backend README](build_rent_backend/README.md)
-- [API integration guide](build_rent_backend/Integration%20guide.md)
-- [Backend documentation](build_rent_backend/docs/)
-- [Postman collection](build_rent_backend/postman/collections.json)
-The component READMEs contain older implementation notes. For frontend integration, refer to the current controllers and API constants; for local database setup, follow the current PostgreSQL configuration above rather than the retired cluster instructions.
-Current Scope
-The repository contains source-level integration for the main customer and vendor workflows. The live availability of the configured API tunnel depends on the running backend. Password recovery is currently a demo OTP interface, not a real password-reset service. Online payments, reviews, messaging and notifications are outside the current backend scope.
+## API Modules
 
-Keep .env, private credentials and production tokens out of version control. Use dedicated development accounts and never reuse seeded passwords in production.
+| Module | Functionality |
+| --- | --- |
+| Authentication | Registration, login, refresh, logout and current account |
+| Equipment | Equipment catalog and listing details |
+| Customer bookings | Create, view and cancel rental bookings |
+| Vendor dashboard | Inventory and booking statistics |
+| Vendor equipment | Create, edit and manage equipment listings |
+| Vendor bookings | Request approval, rejection and rental status updates |
+| Availability | Manage blocked rental dates |
+
+The API uses the `/api/v1` prefix. Protected endpoints require a bearer access token. Server and database status can be checked at `/health` and `/ready`, respectively.
+
+## Rental Workflow
+
+```mermaid
+flowchart LR
+    P[Pending] -->|Approve| C[Confirmed]
+    P -->|Reject| R[Rejected]
+    P -->|Cancel| X[Cancelled]
+    C -->|Cancel| X
+    C -->|Handover| A[Active]
+    A -->|Return| D[Completed]
+```
+
+Pending requests do not reserve dates until approval. The backend validates availability, rejects overlapping confirmed or active rentals, and calculates the final booking amount using the inclusive rental duration.
+
+**Total rental amount = Daily rate × Number of rental days (inclusive)**
+
+## Testing
+
+- Backend: `npm test` from the backend directory after configuring the isolated test database.
+- Frontend: `flutter analyze` and `flutter build web` from the frontend directory.
+- API: Import the provided [Postman collection](build_rent_backend/postman/collections.json) and follow the backend instructions before running it against development data.
+
+## Documentation
+
+| Documentation | Description |
+| --- | --- |
+| [Frontend README](build_rent_proj/README.md) | Flutter architecture, GetX controllers, API integration and frontend setup |
+| [Backend README](build_rent_backend/README.md) | Backend architecture, database configuration, API behavior and tests |
+| [API Integration Guide](build_rent_backend/Integration%20guide.md) | API integration details |
+| [Backend Docs](build_rent_backend/docs/) | Additional API and verification documentation |
+
+## Current Scope
+
+The main customer and vendor workflows have REST API integration implemented in the source code. The app requires a running and reachable backend. Password recovery is currently a demo OTP flow; real password-reset email or SMS, online payments, reviews, messaging and notifications are not part of the current backend scope.
+
+Keep database credentials, token secrets and `.env` files out of version control.
